@@ -941,6 +941,15 @@ input, select, textarea { font-size:16px !important; }
                   <div style="font:600 11px Archivo,sans-serif;color:#5a6672;">Carryover on Ties</div>
                 </div>
               </sc-if>
+              <sc-if value="{{ g.showNetToggle }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;">
+                  <div style="font:600 11px Archivo,sans-serif;color:#5a6672;">Scores used</div>
+                  <div style="display:flex;background:#f3f1ea;border-radius:6px;padding:2px;gap:2px;">
+                    <div style="padding:6px 14px;border-radius:5px;font:800 10px Archivo,sans-serif;letter-spacing:.3px;cursor:pointer;background:{{ g.grossBg }};color:{{ g.grossColor }};" onClick="{{ g.onGross }}">GROSS</div>
+                    <div style="padding:6px 14px;border-radius:5px;font:800 10px Archivo,sans-serif;letter-spacing:.3px;cursor:pointer;background:{{ g.netBg }};color:{{ g.netColor }};" onClick="{{ g.onNet }}">NET</div>
+                  </div>
+                </div>
+              </sc-if>
             </div>
           </sc-for>
 
@@ -2505,7 +2514,7 @@ const GAMES_DEFAULT = {
   wolf: {active:false, value:2, label:'WOLF', sub:'Per hole, lone wolf pays double'},
   sixsixsix: {active:false, value:2, label:'6-6-6', sub:'Best ball, rotating partners per 6'},
   skins: {active:false, value:2, label:'SKINS', sub:'Per hole', carryover:false},
-  vegas: {active:false, value:2, label:'VEGAS', sub:'Team score combos'},
+  vegas: {active:false, value:0.25, net:false, label:'VEGAS', sub:'2 v 2 fixed teams · $ per point · birdie flips'},
   ta: {active:false, value:2, label:'T&A', sub:'Coin flip on the tee box — same flip = teammates, split flip = pairwise'},
   bbb: {active:false, value:1, label:'BINGO BANGO BONGO', sub:'First on, closest once all on, first in — 3 points/hole'}
 };
@@ -3264,7 +3273,7 @@ class Component extends DCLogic {
       known = known.filter(k => k.name.toLowerCase() !== p.name.toLowerCase());
       known.unshift({name: p.name, index: p.index, tee: p.tee});
     });
-    known = known.slice(0, 80);
+    known = known.slice(0, 150);
     try { localStorage.setItem('hustle_known_players', JSON.stringify(known)); } catch(e){}
     this.setState({knownPlayers: known});
   }
@@ -4827,25 +4836,33 @@ class Component extends DCLogic {
       // the hole is compared, low side collects from the high side.
       if (this.state.games.vegas.active && this.state.games.vegas.value){
         const val = this.state.games.vegas.value;
-        for (let h = 1; h <= 18; h++){
-          const holeState = this.state.vegasTeams[h];
-          if (!holeState || holeState.skip) continue;
-          const assign = holeState.assign || {};
-          const teamAIds = Object.keys(assign).filter(id => assign[id] === 'A');
-          const teamBIds = Object.keys(assign).filter(id => assign[id] === 'B');
-          if (teamAIds.length === 0 || teamBIds.length === 0) continue;
-          const teamA = active.filter(p => teamAIds.includes(String(p.id)));
-          const teamB = active.filter(p => teamBIds.includes(String(p.id)));
-          if (teamA.length !== teamAIds.length || teamB.length !== teamBIds.length) continue;
-          const scoreOf = p => (this.state.scores[p.id] || {})[h];
+        // Real Vegas: each team's two gross scores make a number, low digit first
+        // (4 and 5 = 45). A score of 10+ goes first (4 and 10 = 104). A birdie by
+        // one team flips the other team's number high digit first; if both teams
+        // birdie, neither flips. Losers pay the point difference x the stake.
+        const vt = this.vegasTeams(active), vNet = !!this.state.games.vegas.net;
+        const num = (a, b, flip) => { const lo = Math.min(a, b), hi = Math.max(a, b);
+          if (lo < 1) return flip ? hi * 10 + lo : (lo < 0 ? lo * 10 - hi : hi); // net scores can reach 0 or below
+          if (hi >= 10) return Number(String(hi) + String(lo));
+          return flip ? hi * 10 + lo : lo * 10 + hi; };
+        let ptsA = 0;
+        for (let h = 1; h <= 18 && vt; h++){
+          const teamA = vt[0], teamB = vt[1], par = this.course.par[h-1];
+          const scoreOf = p => { const g = (this.state.scores[p.id] || {})[h]; if (g == null || !vNet) return g;
+            return g - this.strokesAllocated(this.getScoringCH(p, mode, active), this.course.si[h-1]); };
           if (teamA.some(p => scoreOf(p) == null) || teamB.some(p => scoreOf(p) == null)) continue;
-          const sumA = teamA.reduce((t,p) => t + scoreOf(p), 0);
-          const sumB = teamB.reduce((t,p) => t + scoreOf(p), 0);
-          if (sumA === sumB) continue;
-          const winners = sumA < sumB ? teamA : teamB;
-          const losers = sumA < sumB ? teamB : teamA;
-          losers.forEach(l => winners.forEach(w => { ledger[w.id] += val; ledger[l.id] -= val; }));
-          lines.push(`VEGAS #${h}: ${winners.map(p=>p.name).join(' & ')} beat ${losers.map(p=>p.name).join(' & ')}`);
+          const birdA = teamA.some(p => scoreOf(p) < par), birdB = teamB.some(p => scoreOf(p) < par);
+          const nA = num(scoreOf(teamA[0]), scoreOf(teamA[1]), birdB && !birdA);
+          const nB = num(scoreOf(teamB[0]), scoreOf(teamB[1]), birdA && !birdB);
+          if (nA === nB) continue;
+          ptsA += nB - nA;
+          const win = nA < nB ? teamA : teamB, d = Math.abs(nA - nB);
+          lines.push(`VEGAS #${h}: ${teamA.map(p => shortName(p.name)).join(' & ')} ${nA} vs ${teamB.map(p => shortName(p.name)).join(' & ')} ${nB}${(birdA !== birdB) ? ' (birdie flip)' : ''} — ${win.map(p => shortName(p.name)).join(' & ')} +${d}`);
+        }
+        if (vt && ptsA){
+          const win = ptsA > 0 ? vt[0] : vt[1], lose = ptsA > 0 ? vt[1] : vt[0], amt = Math.abs(ptsA) * val;
+          win.forEach(w => { ledger[w.id] += amt; }); lose.forEach(l => { ledger[l.id] -= amt; });
+          lines.push(`VEGAS TOTAL (${vNet ? 'NET' : 'GROSS'}): ${win.map(p => p.name).join(' & ')} +${Math.abs(ptsA)} points — each collects $${amt} (${Math.abs(ptsA)} × $${val})`);
         }
       }
       // T&A — fresh coin flip every hole. Same-flip players are teammates for
@@ -5416,6 +5433,10 @@ class Component extends DCLogic {
   // Every head-to-head match that can be pressed, with the windows a press can run in.
   // Best Ball teams: the A/B/C groups when players are split into more than one,
   // otherwise pairs in roster order (odd player solo or on the last team).
+  vegasTeams(ps){
+    const t = this.bestBallTeams(ps, {oddMode: 'solo'});
+    return t.length === 2 && t[0].length === 2 && t[1].length === 2 ? t : null;
+  }
   bestBallTeams(ps, B){
     const keys = [...new Set(ps.map(p => p.group || 'A'))].sort();
     if (keys.length >= 2) return keys.map(k => ps.filter(p => (p.group || 'A') === k));
@@ -6332,7 +6353,7 @@ class Component extends DCLogic {
     }) : [];
 
     const vegasPl = this.gamePlayers('vegas', active), taPl = this.gamePlayers('ta', active), bbbPl = this.gamePlayers('bbb', active), wolfPl = this.gamePlayers('wolf', active);
-    const vegasActive = vegasPl.length > 0;
+    const vegasActive = false; // fixed teams now; no per-hole picks
     const vegasHoleState = s.vegasTeams[n] || {skip:false, assign:{}};
     const vegasSkip = !!vegasHoleState.skip;
     const vegasChips = vegasActive ? vegasPl.map(p => {
@@ -6477,7 +6498,11 @@ class Component extends DCLogic {
       showCarryover: k === 'skins',
       carryoverBg: EG[k].carryover ? '#0f2a4a' : '#fff',
       carryoverCheck: EG[k].carryover ? '✓' : '',
-      onToggleCarryover: () => this.toggleGameFlag(k, 'carryover')
+      onToggleCarryover: () => this.toggleGameFlag(k, 'carryover'),
+      showNetToggle: k === 'vegas' && !!EG[k].active,
+      grossBg: !EG[k].net ? '#0f2a4a' : 'transparent', grossColor: !EG[k].net ? '#fff' : '#5a6672',
+      netBg: EG[k].net ? '#0f2a4a' : 'transparent', netColor: EG[k].net ? '#fff' : '#5a6672',
+      onGross: () => this.editGames(k, x => { x.net = false; }), onNet: () => this.editGames(k, x => { x.net = true; })
     }));
     const bestBall = {
       active: EG.bestball.active,
