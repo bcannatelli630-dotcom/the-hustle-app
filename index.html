@@ -6557,8 +6557,8 @@ class Component extends DCLogic {
     const newJunkLabel = s.newJunkLabel;
 
     const historyList = s.history.map(h => ({
-      id:h.id, title:h.title, date:h.date, course:h.course, format:h.format, expanded:h.expanded,
-      editing: h.editing,
+      id:h.id, title:h.title, date:h.date, course:h.course, format:h.format, expanded: !!h.expanded && !h.snapshot,
+      editing: !!h.editing && !h.snapshot,
       chev: !h.snapshot ? (h.expanded ? '\u2212' : '+') : '\u25b8',
       onToggle: () => h.snapshot ? this.setState({histViewId: h.id, histEditOpen: false, settleDetailsOpen: false, settleOpen: {}, scOpen: null}) : this.toggleHistory(h.id),
       legacy: !h.snapshot,
@@ -6575,7 +6575,7 @@ class Component extends DCLogic {
       onCourseChange: (e) => this.updateHistoryField(h.id, 'course', e.target.value),
       payouts: h.payouts.map(p => ({name:p.name, amountLabel: (p.amount>=0?'+$':'-$')+Math.abs(p.amount), color: p.amount>=0 ? '#1e7a3d' : '#c8102e'})),
       d: (() => {
-        const d = h.expanded ? this.roundDetail(h) : null;
+        const d = h.expanded && !h.snapshot ? this.roundDetail(h) : null;
         if (!d) return null;
         return {...d, cats: d.cats.map(c => {
           const k = h.id + '|' + c.key, open = !!(s.histCatOpen || {})[k];
@@ -6583,7 +6583,7 @@ class Component extends DCLogic {
             toggle: () => this.setState(st => ({histCatOpen: {...(st.histCatOpen || {}), [k]: !(st.histCatOpen || {})[k]}}))};
         })};
       })(),
-      hasDetail: !!h.expanded && !!h.snapshot
+      hasDetail: false
     }));
 
     const rosterList = s.roster.map(p => ({
