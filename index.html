@@ -1363,6 +1363,16 @@ input, select, textarea { font-size:16px !important; }
           <div style="margin-top:7px;font:700 11px Archivo,sans-serif;color:#a9bdd4;letter-spacing:.5px;">HISTORY · ALL ROUNDS &amp; TOURNAMENTS</div>
         </div>
         <div style="flex:1;padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
+          <sc-if value="{{ historyEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:none;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(15,42,74,.06);padding:14px;display:flex;flex-direction:column;gap:8px;">
+              <div style="font:800 13px Archivo,sans-serif;color:#0f2a4a;">No rounds on this phone yet</div>
+              <div style="font:600 11px Archivo,sans-serif;color:#5a6672;line-height:1.45;">Reinstalled the app? Your past rounds are still saved. Restore them with your master password.</div>
+              <div style="display:flex;gap:8px;margin-top:4px;">
+                <div style="background:#0f2a4a;color:#fff;font:800 11px Archivo,sans-serif;padding:10px 12px;border-radius:7px;letter-spacing:.3px;cursor:pointer;" onClick="{{ onRestoreOpen }}">RESTORE MY ROUNDS</div>
+                <div style="color:#98928a;font:800 11px Archivo,sans-serif;padding:10px 6px;cursor:pointer;" onClick="{{ onRestoreDismiss }}">NOT NOW</div>
+              </div>
+            </div>
+          </sc-if>
           <sc-for list="{{ historyList }}" as="h" hint-placeholder-count="3">
             <div style="flex:none;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(15,42,74,.06);overflow:hidden;">
               <div style="padding:13px 14px;cursor:pointer;" onClick="{{ h.onToggle }}">
@@ -1571,7 +1581,7 @@ input, select, textarea { font-size:16px !important; }
                 </div>
               </sc-if>
               <div style="display:flex;gap:8px;">
-                <input value="{{ groupKeyInput }}" onChange="{{ onGroupKeyInputChange }}" placeholder="Enter a different code to join" style="flex:1;border:1.5px solid #e9e5dc;border-radius:6px;padding:9px 10px;font:700 12px monospace;outline:none;background:#fbfaf7;"/>
+                <input value="{{ groupKeyInput }}" onChange="{{ onGroupKeyInputChange }}" autoCapitalize="none" autoCorrect="off" spellCheck="false" placeholder="Enter a different code to join" style="flex:1;border:1.5px solid #e9e5dc;border-radius:6px;padding:9px 10px;font:700 12px monospace;outline:none;background:#fbfaf7;"/>
                 <div style="background:#0f2a4a;color:#fff;padding:9px 14px;border-radius:6px;font:800 11px Archivo,sans-serif;cursor:pointer;flex:none;" onClick="{{ onJoinGroupKey }}">JOIN</div>
               </div>
             </div>
@@ -1910,6 +1920,41 @@ input, select, textarea { font-size:16px !important; }
       </div>
     </sc-if>
 
+    <sc-if value="{{ restoreOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;inset:0;z-index:66;background:#f7f5ef;display:flex;flex-direction:column;">
+        <div style="flex:none;padding:16px 18px 14px;background:#0f2a4a;">
+          <div style="display:flex;align-items:center;gap:12px;"><div style="color:#fff;font:700 18px sans-serif;cursor:pointer;" onClick="{{ onRestoreBack }}">←</div><div style="font:900 20px 'Archivo Black',sans-serif;letter-spacing:.4px;white-space:nowrap;"><span style="color:#fff;">THE </span><span style="color:#ffa62f;">HUSTLE</span></div></div>
+          <div style="margin-top:7px;font:700 11px Archivo,sans-serif;color:#a9bdd4;letter-spacing:.5px;">RESTORE MY ROUNDS</div>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+          <sc-if value="{{ restoreIsPw }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(15,42,74,.06);padding:14px;display:flex;flex-direction:column;gap:10px;">
+              <div style="font:600 11px Archivo,sans-serif;color:#5a6672;line-height:1.45;">Enter the master password you set on this app.</div>
+              <input type="password" value="{{ restorePw }}" onChange="{{ onRestorePw }}" placeholder="Master password" style="border:1.5px solid #0f2a4a;border-radius:7px;padding:10px 11px;font:700 16px Archivo,sans-serif;color:#1a2733;outline:none;box-sizing:border-box;width:100%;"/>
+              <sc-if value="{{ restoreHasMsg }}" hint-placeholder-val="{{ false }}">
+                <div style="font:700 11px Archivo,sans-serif;color:#c8102e;">{{ restoreMsgText }}</div>
+              </sc-if>
+              <div style="background:#0f2a4a;color:#fff;text-align:center;font:800 12px Archivo,sans-serif;padding:12px;border-radius:8px;letter-spacing:.3px;cursor:pointer;" onClick="{{ onRestoreFind }}">{{ restoreFindLabel }}</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ restoreIsPick }}" hint-placeholder-val="{{ false }}">
+            <div style="font:800 11px Archivo,sans-serif;color:#98928a;letter-spacing:.6px;">{{ restoreCount }}</div>
+            <sc-for list="{{ restoreRows }}" as="rr" hint-placeholder-count="2">
+              <div style="background:#fff;border-radius:12px;box-shadow:{{ rr.ring }};padding:13px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;" onClick="{{ rr.onPick }}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div style="font:800 13px Archivo,sans-serif;color:#0f2a4a;">{{ rr.head }}</div>
+                  <sc-if value="{{ rr.isTop }}" hint-placeholder-val="{{ false }}"><div style="font:800 9px Archivo,sans-serif;color:#1e7a3d;background:#e8f3ec;padding:3px 6px;border-radius:4px;flex:none;">MOST RECENT</div></sc-if>
+                </div>
+                <div style="font:600 11px Archivo,sans-serif;color:#5a6672;line-height:1.4;">{{ rr.titles }}</div>
+                <div style="font:600 10px Archivo,sans-serif;color:#98928a;">{{ rr.key }}</div>
+              </div>
+            </sc-for>
+            <div style="background:#0f2a4a;color:#fff;text-align:center;font:800 12px Archivo,sans-serif;padding:12px;border-radius:8px;letter-spacing:.3px;margin-top:4px;cursor:pointer;" onClick="{{ onRestoreDo }}">RESTORE SELECTED</div>
+            <div style="font:600 10px Archivo,sans-serif;color:#5a6672;line-height:1.4;">This phone switches to that code and loads its history. Nothing on the server is changed.</div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
     <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
       <div style="position:absolute;inset:0;z-index:46;" onClick="{{ onCloseMenu }}">
         <div style="position:absolute;top:50px;right:12px;width:210px;background:#fff;border-radius:10px;box-shadow:0 12px 28px rgba(15,42,74,.28);overflow:hidden;">
@@ -2683,6 +2728,7 @@ function mergeStates(L, R, preferLocal){
 function getOrCreateGroupKey(){
   if (typeof localStorage === 'undefined') return 'default';
   let k = localStorage.getItem(GROUP_KEY_STORAGE);
+  if (k && k !== k.toLowerCase()){ k = k.toLowerCase(); localStorage.setItem(GROUP_KEY_STORAGE, k); }
   if (!k){
     k = 'game-' + Math.random().toString(36).slice(2, 8);
     localStorage.setItem(GROUP_KEY_STORAGE, k);
@@ -2865,6 +2911,61 @@ class Component extends DCLogic {
       } catch(e){}
     }, 800);
   }
+  // ---- Restore my rounds: the owner phone keeps a list of the codes it has used,
+  // stored on the server under a hash of the master password.
+  async ownerIndexKey(pw){ return 'owner-' + (await hashCode('restore:' + pw)).slice(0, 24); }
+  async registerOwnerCode(){
+    if (!USE_LIVE_SYNC || !SYNC_ENDPOINT || !this.state.ownerName || !this.state.groupKey) return;
+    const n = (this.state.history || []).length;
+    const mark = this.state.groupKey + '|' + n;
+    if (!n || this._ownerRegMark === mark) return;
+    this._ownerRegMark = mark;
+    try {
+      const g = await this.ownerIndexKey(getMasterPassword());
+      const j = await (await fetch(`${SYNC_ENDPOINT}?group=${g}`, {cache: 'no-store'})).json();
+      const codes = ((j && j.data && j.data.codes) || []).filter(c => c && c.key !== this.state.groupKey);
+      codes.unshift({key: this.state.groupKey, at: Date.now()});
+      await fetch(`${SYNC_ENDPOINT}?group=${g}`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({key: SYNC_WRITE_KEY, group: g, payload: {t: Date.now(), data: {codes: codes.slice(0, 30)}}})});
+    } catch(e){ this._ownerRegMark = null; }
+  }
+  openRestore(){ this.setState({restoreOpen: true, restoreStep: 'pw', restorePw: '', restoreMsg: '', restoreList: [], restorePick: null, menuOpen: false}); }
+  async findRestore(){
+    const lockUntil = this.state.restoreLockUntil || 0;
+    if (Date.now() < lockUntil){ this.setState({restoreMsg: 'locked'}); return; }
+    const pw = (this.state.restorePw || '').trim();
+    if (!pw) return;
+    this.setState({restoreMsg: 'looking'});
+    try {
+      const g = await this.ownerIndexKey(pw);
+      const j = await (await fetch(`${SYNC_ENDPOINT}?group=${g}`, {cache: 'no-store'})).json();
+      const codes = (j && j.data && j.data.codes) || [];
+      if (!codes.length){
+        const tries = (this.state.restoreTries || 0) + 1;
+        this.setState({restoreTries: tries >= 5 ? 0 : tries, restoreMsg: tries >= 5 ? 'locked' : 'none', restoreLockUntil: tries >= 5 ? Date.now() + 3 * 60000 : 0});
+        return;
+      }
+      const list = [];
+      for (const c of codes){
+        try {
+          const sj = await (await fetch(`${SYNC_ENDPOINT}?group=${encodeURIComponent(c.key)}`, {cache: 'no-store'})).json();
+          const hist = ((sj && sj.data && sj.data.history) || []);
+          if (!hist.length) continue;
+          list.push({key: c.key, n: hist.length, last: hist[0].date || '', at: hist[0].endedAt || c.at || 0,
+            titles: hist.slice(0, 3).map(x => x.title + ', ' + String(x.course || '').replace(/\s*\(.*\)$/, '')).join(' · ') + (hist.length > 3 ? ' · …' : '')});
+        } catch(e){}
+      }
+      list.sort((a, b) => b.at - a.at);
+      if (!list.length){ this.setState({restoreMsg: 'empty'}); return; }
+      try { if (pw !== getMasterPassword()) localStorage.setItem('hustle_master_password', pw); } catch(e){}
+      this.setState({restoreStep: 'pick', restoreList: list, restorePick: list[0].key, restoreMsg: '', restoreTries: 0});
+    } catch(e){ this.setState({restoreMsg: 'offline'}); }
+  }
+  doRestore(){
+    const k = this.state.restorePick;
+    if (!k) return;
+    this.setState({restoreOpen: false, groupKeyInput: k, screen: 'history', histViewId: null}, () => this.joinGroupKey());
+  }
   askDeleteClub(name){ this.setState({clubDeleteName: name, clubDeletePw: '', clubDeletePwError: false}); }
   confirmDeleteClub(){
     if ((this.state.clubDeletePw || '') !== getSitePassword()){ this.setState({clubDeletePwError: true}); return; }
@@ -2985,7 +3086,7 @@ class Component extends DCLogic {
   }
   onGroupKeyInputChange(e){ this.setState({groupKeyInput: e.target.value}); }
   joinGroupKey(){
-    const val = this.state.groupKeyInput.trim();
+    const val = this.state.groupKeyInput.trim().toLowerCase().replace(/\s+/g, '');
     if (!val || val === this.state.groupKey) { this.setState({groupKeyInput:''}); return; }
     if (typeof localStorage !== 'undefined') localStorage.setItem(GROUP_KEY_STORAGE, val);
     this.setState({groupKey: val, groupKeyInput:''}, () => {
@@ -3388,6 +3489,7 @@ class Component extends DCLogic {
   }
   async pushState(){
     if (!USE_LIVE_SYNC || !SYNC_ENDPOINT) return;
+    this.registerOwnerCode();
     const attemptedAt = this.syncNow();
     let payloadData = pickSyncFields(this.state);
     try {
@@ -5756,6 +5858,7 @@ class Component extends DCLogic {
       {label:'Club Directory', color:'#1a2733', onClick: go(() => this.setScreen('clubs'))},
       {label:'History', color:'#1a2733', onClick: go(() => this.setScreen('history'))},
       {label:'Sync now', color:'#0f2a4a', onClick: go(() => this.manualSync())},
+      {label:'Restore my rounds', color:'#0f2a4a', onClick: go(() => this.openRestore())},
       {label:'Log out', color:'#c8102e', onClick: go(() => this.logout())}
     ];
   }
@@ -6805,6 +6908,18 @@ class Component extends DCLogic {
       showViewTabs: this.isRoundLive() && (s.screen === 'board' || s.screen === 'scoreboard'),
       menuOpen: !!s.menuOpen, menuItems: this.buildMenuItems(),
       onOpenMenu: () => this.setState({menuOpen: true}),
+      restoreOpen: !!s.restoreOpen, restoreIsPw: s.restoreStep !== 'pick', restoreIsPick: s.restoreStep === 'pick',
+      restorePw: s.restorePw || '', onRestorePw: e => this.setState({restorePw: e.target.value, restoreMsg: ''}),
+      onRestoreFind: () => this.findRestore(), onRestoreDo: () => this.doRestore(),
+      onRestoreBack: () => s.restoreStep === 'pick' ? this.setState({restoreStep: 'pw'}) : this.setState({restoreOpen: false, restorePw: ''}),
+      restoreFindLabel: s.restoreMsg === 'looking' ? 'LOOKING…' : 'FIND MY ROUNDS',
+      restoreHasMsg: !!s.restoreMsg && s.restoreMsg !== 'looking',
+      restoreMsgText: ({none: 'No saved rounds found for that password.', locked: 'Too many tries. Wait a few minutes and try again.', empty: 'Codes were found, but none has saved rounds.', offline: "Couldn't reach the server. Check your connection."})[s.restoreMsg] || '',
+      restoreCount: 'FOUND ' + (s.restoreList || []).length + ' SAVED CODE' + ((s.restoreList || []).length === 1 ? '' : 'S'),
+      restoreRows: (s.restoreList || []).map((c, i) => ({key: c.key, head: c.n + (c.n === 1 ? ' round' : ' rounds') + ' · last ' + String(c.last).replace(/,\s*\d{4}$/, ''), titles: c.titles,
+        isTop: i === 0, ring: s.restorePick === c.key ? '0 0 0 2px #0f2a4a' : '0 1px 2px rgba(15,42,74,.06)', onPick: () => this.setState({restorePick: c.key})})),
+      historyEmpty: !(s.history || []).length && !s.restoreDismissed,
+      onRestoreOpen: () => this.openRestore(), onRestoreDismiss: () => this.setState({restoreDismissed: true}),
       onCloseMenu: () => this.setState({menuOpen: false}),
       goSettings: () => this.goSettings(), goBoard: () => this.goBoard(),
       overallThru, courseLabel,
@@ -6870,7 +6985,7 @@ class Component extends DCLogic {
             if (s.ownerPw !== getMasterPassword()){ this.setState({ownerPwErr: true}); return; }
             if (!s.ownerPick) return;
             try { localStorage.setItem('hustle_owner_name', s.ownerPick); } catch(e){}
-            this.setState({ownerName: s.ownerPick, ownerOpen: false, ownerPw: ''});
+            this.setState({ownerName: s.ownerPick, ownerOpen: false, ownerPw: ''}, () => { this._ownerRegMark = null; this.registerOwnerCode(); });
           },
           onOwnerClear: () => {
             if (s.ownerPw !== getMasterPassword()){ this.setState({ownerPwErr: true}); return; }
