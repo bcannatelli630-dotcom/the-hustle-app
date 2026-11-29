@@ -1103,7 +1103,6 @@ input, select, textarea { font-size:16px !important; }
                   <div style="font:600 10px Archivo,sans-serif;color:#98928a;margin-top:3px;">{{ hvCourse }}</div>
                 </div>
                 <div style="display:flex;gap:14px;padding-top:2px;flex:none;">
-                  <div style="font:700 10px Archivo,sans-serif;color:#0f2a4a;cursor:pointer;" onClick="{{ onHvToggleEdit }}">{{ hvEditLabel }}</div>
                   <div style="font:700 10px Archivo,sans-serif;color:#c8102e;cursor:pointer;" onClick="{{ onHvDelete }}">DELETE</div>
                 </div>
               </div>
@@ -1215,6 +1214,7 @@ input, select, textarea { font-size:16px !important; }
 
             </sc-if>
           </sc-if>
+          <sc-if value="{{ settleShowDetailsRow }}" hint-placeholder-val="{{ true }}">
           <div style="background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(15,42,74,.06);padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;" onClick="{{ onToggleSettleDetails }}">
             <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
               <div style="font:800 12px Archivo,sans-serif;color:#0f2a4a;">{{ settleDetailsLabel }}</div>
@@ -1222,6 +1222,7 @@ input, select, textarea { font-size:16px !important; }
             </div>
             <div style="font:800 12px Archivo,sans-serif;color:#98928a;flex:none;">{{ settleDetailsChev }}</div>
           </div>
+          </sc-if>
           <sc-if value="{{ settleDetailsOpen }}" hint-placeholder-val="{{ false }}">
             <sc-if value="{{ hasSettleData }}" hint-placeholder-val="{{ false }}">
               <sc-if value="{{ settleHasMe }}" hint-placeholder-val="{{ false }}">
@@ -6176,8 +6177,8 @@ class Component extends DCLogic {
     const editOpen = !!s.histEditOpen;
     return {...base, ...pick, isSettle: true, isHistory: false, isHistView: true,
       settleHeaderLabel: 'HISTORY · ' + String(rec.date || '').toUpperCase(), settleMeSub: rec.edited ? 'Final · scores edited' : 'Final for the round',
-      settleTxTitle: 'WHO PAID WHO', goBoard: close,
-      hvTitle: rec.title, hvCourse: rec.course, hvEditOpen: editOpen, hvEditLabel: editOpen ? 'DONE' : 'EDIT',
+      settleTxTitle: 'WHO PAID WHO', goBoard: close, settleShowDetailsRow: false, settleDetailsOpen: false,
+      hvTitle: rec.title, hvCourse: rec.course, hvEditOpen: false, hvEditLabel: editOpen ? 'DONE' : 'EDIT',
       hvEditBlocked: s.editBlockedId === rec.id,
       onHvToggleEdit: () => this.setState({histEditOpen: !editOpen}),
       onHvDelete: () => { if (rec.id === s.editingHistoryId) this.deleteHistoryRecord(rec.id); else this.setState({historyDeleteId: rec.id}); },
@@ -6671,7 +6672,7 @@ class Component extends DCLogic {
       settleMeAmount: meRow ? money(meRow.amount) : '',
       settleMeColor: meRow ? (meRow.amount > 0 ? '#1e7a3d' : (meRow.amount < 0 ? '#c8102e' : '#0f2a4a')) : '#0f2a4a',
       settleMeSub: s.eventEnded ? 'Final for the round' : 'So far, from holes entered',
-      settleTxTitle: 'WHO PAYS WHO', settleDetailsOpen: detOpen, settleDetailsChev: detOpen ? '▾' : '▸',
+      settleTxTitle: 'WHO PAYS WHO', settleShowDetailsRow: true, settleDetailsOpen: detOpen, settleDetailsChev: detOpen ? '▾' : '▸',
       settleDetailsLabel: detOpen ? 'Hide details' : 'Show details',
       settleDetailsSub: meRow ? "Everyone's totals, each bet hole by hole, gross scores" : 'Each bet hole by hole, gross scores',
       onToggleSettleDetails: () => this.setState({settleDetailsOpen: !detOpen})};
