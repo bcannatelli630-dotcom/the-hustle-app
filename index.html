@@ -1095,6 +1095,32 @@ input, select, textarea { font-size:16px !important; }
         </div>
 
         <div style="flex:1;padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
+          <sc-if value="{{ isHistView }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:flex-start;gap:10px;">
+                <div style="flex:1;min-width:0;">
+                  <div style="font:800 15px Archivo,sans-serif;color:#0f2a4a;">{{ hvTitle }}</div>
+                  <div style="font:600 10px Archivo,sans-serif;color:#98928a;margin-top:3px;">{{ hvCourse }}</div>
+                </div>
+                <div style="display:flex;gap:14px;padding-top:2px;flex:none;">
+                  <div style="font:700 10px Archivo,sans-serif;color:#0f2a4a;cursor:pointer;" onClick="{{ onHvToggleEdit }}">{{ hvEditLabel }}</div>
+                  <div style="font:700 10px Archivo,sans-serif;color:#c8102e;cursor:pointer;" onClick="{{ onHvDelete }}">DELETE</div>
+                </div>
+              </div>
+              <sc-if value="{{ hvEditOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="background:#fff;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(15,42,74,.06);">
+                  <div>
+                    <div style="font:600 9px Archivo,sans-serif;color:#98928a;margin-bottom:3px;">TITLE</div>
+                    <input value="{{ hvTitle }}" onChange="{{ onHvTitle }}" style="width:100%;border:1.5px solid #e9e5dc;border-radius:6px;padding:7px 9px;font:700 16px Archivo,sans-serif;outline:none;box-sizing:border-box;"/>
+                  </div>
+                  <div>
+                    <div style="font:600 9px Archivo,sans-serif;color:#98928a;margin-bottom:3px;">COURSE</div>
+                    <input value="{{ hvCourse }}" onChange="{{ onHvCourse }}" style="width:100%;border:1.5px solid #e9e5dc;border-radius:6px;padding:7px 9px;font:700 16px Archivo,sans-serif;outline:none;box-sizing:border-box;"/>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
           <sc-if value="{{ !hasSettleData }}" hint-placeholder-val="{{ false }}">
             <div style="text-align:center;padding:30px 10px;font:600 12px Archivo,sans-serif;color:#98928a;">Enter some scores (and turn on games/junk) to see who owes who.</div>
           </sc-if>
@@ -1150,7 +1176,7 @@ input, select, textarea { font-size:16px !important; }
               </div>
             </sc-if>
             <div>
-              <div style="font:800 11px Archivo,sans-serif;color:#98928a;letter-spacing:.6px;margin-bottom:8px;">WHO PAYS WHO</div>
+              <div style="font:800 11px Archivo,sans-serif;color:#98928a;letter-spacing:.6px;margin-bottom:8px;">{{ settleTxTitle }}</div>
               <div style="background:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 1px 2px rgba(15,42,74,.06);">
                 <sc-for list="{{ settleTransactions }}" as="t" hint-placeholder-count="2">
                   <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f3f1ea;">
@@ -1257,6 +1283,12 @@ input, select, textarea { font-size:16px !important; }
             </div>
           </div>
           </sc-if>
+          <sc-if value="{{ isHistView }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#0f2a4a;color:#fff;text-align:center;padding:12px;border-radius:8px;font:800 12px Archivo,sans-serif;letter-spacing:.3px;cursor:pointer;flex:none;" onClick="{{ onHvEditScores }}">EDIT SCORES</div>
+            <sc-if value="{{ hvEditBlocked }}" hint-placeholder-val="{{ false }}">
+              <div style="font:700 10px Archivo,sans-serif;color:#c8102e;">A round is in progress. Finish or clear it before editing a past round.</div>
+            </sc-if>
+          </sc-if>
         </div>
       </div>
     </sc-if>
@@ -1335,13 +1367,18 @@ input, select, textarea { font-size:16px !important; }
             <div style="flex:none;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(15,42,74,.06);overflow:hidden;">
               <div style="padding:13px 14px;cursor:pointer;" onClick="{{ h.onToggle }}">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                  <div style="font:800 13px Archivo,sans-serif;color:#0f2a4a;flex:1;min-width:0;">{{ h.title }}</div>
-                  <div style="font:700 10px Archivo,sans-serif;color:#0f2a4a;cursor:pointer;flex:none;" onClick="{{ h.onToggleEdit }}">EDIT</div>
-                  <div style="font:700 10px Archivo,sans-serif;color:#c8102e;cursor:pointer;flex:none;" onClick="{{ h.onDelete }}">DELETE</div>
-                  <div style="font:700 11px Georgia,serif;color:#98928a;flex:none;">{{ h.chev }}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font:800 13px Archivo,sans-serif;color:#0f2a4a;">{{ h.title }}</div>
+                    <div style="font:600 10px Archivo,sans-serif;color:#98928a;margin-top:3px;">{{ h.date }} · {{ h.course }} · {{ h.format }}{{ h.editedLabel }}</div>
+                  </div>
+                  <sc-if value="{{ h.legacy }}" hint-placeholder-val="{{ false }}">
+                    <div style="font:700 10px Archivo,sans-serif;color:#0f2a4a;cursor:pointer;flex:none;" onClick="{{ h.onToggleEdit }}">EDIT</div>
+                    <div style="font:700 10px Archivo,sans-serif;color:#c8102e;cursor:pointer;flex:none;" onClick="{{ h.onDelete }}">DELETE</div>
+                  </sc-if>
+                  <div style="flex:none;white-space:nowrap;font:900 18px 'Archivo Black',sans-serif;color:{{ h.myColor }};">{{ h.myAmt }}</div>
+                  <div style="font:800 12px Archivo,sans-serif;color:#98928a;flex:none;">{{ h.chev }}</div>
                 </div>
-                <div style="font:600 10px Archivo,sans-serif;color:#98928a;margin-top:3px;">{{ h.date }} · {{ h.course }} · {{ h.format }}{{ h.editedLabel }}</div>
-                <sc-if value="{{ h.canEditScores }}" hint-placeholder-val="{{ false }}">
+                <sc-if value="{{ h.legacyEditScores }}" hint-placeholder-val="{{ false }}">
                   <div style="display:inline-flex;margin-top:8px;background:#0f2a4a;color:#fff;font:800 10px Archivo,sans-serif;padding:6px 10px;border-radius:5px;letter-spacing:.3px;cursor:pointer;" onClick="{{ h.onEditScores }}">EDIT SCORES</div>
                 </sc-if>
                 <sc-if value="{{ h.editBlocked }}" hint-placeholder-val="{{ false }}">
@@ -4287,7 +4324,7 @@ class Component extends DCLogic {
     if (idx < 0){ this.setState({historyDeleteId: null}); return; }
     const rec = this.state.history[idx];
     if (this._histUndoTimer) clearInterval(this._histUndoTimer);
-    this.setState({history: this.state.history.filter(h => h.id !== id), historyDeleteId: null,
+    this.setState({history: this.state.history.filter(h => h.id !== id), historyDeleteId: null, histViewId: this.state.histViewId === id ? null : this.state.histViewId,
       historyUndo: {rec, idx, expires: Date.now() + 30000}});
     this._histUndoTimer = setInterval(() => {
       if (!this.state.historyUndo || Date.now() >= this.state.historyUndo.expires){
@@ -6020,6 +6057,33 @@ class Component extends DCLogic {
   }
 
   renderVals(){
+    const base = this.renderValsCore();
+    const s = this.state, rec = s.histViewId ? s.history.find(x => x.id === s.histViewId) : null;
+    if (!rec || !rec.snapshot || this._inHist) return {...base, isHistView: false};
+    let v = null;
+    this._inHist = true;
+    try { v = this.withSnapshot({...rec.snapshot, screen: 'settle', eventEnded: true, roundLive: false}, () => this.renderValsCore()); }
+    catch(e){ v = null; } finally { this._inHist = false; }
+    if (!v) return {...base, isHistView: false};
+    const pick = {};
+    Object.keys(v).forEach(k => { if (/^(settle|sc[A-Z]|onSc)/.test(k)) pick[k] = v[k]; });
+    ['sbMatchups','sixBoard','hasMatchRows','matchRows','matchListTitle','hasSettleData','onToggleSettleDetails'].forEach(k => { pick[k] = v[k]; });
+    pick.settleTransactions = (v.settleTransactions || []).map(t => ({...t, canPay: false, canRequest: false, needsHandle: false, hasSub: false}));
+    const close = () => this.setState({histViewId: null, histEditOpen: false, scOpen: null, settleDetailsOpen: false});
+    const editOpen = !!s.histEditOpen;
+    return {...base, ...pick, isSettle: true, isHistory: false, isHistView: true,
+      settleHeaderLabel: 'HISTORY · ' + String(rec.date || '').toUpperCase(), settleMeSub: rec.edited ? 'Final · scores edited' : 'Final for the round',
+      settleTxTitle: 'WHO PAID WHO', goBoard: close,
+      hvTitle: rec.title, hvCourse: rec.course, hvEditOpen: editOpen, hvEditLabel: editOpen ? 'DONE' : 'EDIT',
+      hvEditBlocked: s.editBlockedId === rec.id,
+      onHvToggleEdit: () => this.setState({histEditOpen: !editOpen}),
+      onHvDelete: () => { if (rec.id === s.editingHistoryId) this.deleteHistoryRecord(rec.id); else this.setState({historyDeleteId: rec.id}); },
+      onHvEditScores: () => { this.editHistoryScores(rec.id); if (this.state.editBlockedId !== rec.id) this.setState({histViewId: null, histEditOpen: false, scOpen: null}); },
+      onHvTitle: e => this.updateHistoryField(rec.id, 'title', e.target.value),
+      onHvCourse: e => this.updateHistoryField(rec.id, 'course', e.target.value),
+      navItems: (base.navItems || []).map(n => ({...n, onClick: () => { close(); n.onClick && n.onClick(); }}))};
+  }
+  renderValsCore(){
     const s = this.state;
     const rows = this.computeStandings();
     const leaderboardRows = rows.map((r, i) => ({
@@ -6391,11 +6455,15 @@ class Component extends DCLogic {
     const historyList = s.history.map(h => ({
       id:h.id, title:h.title, date:h.date, course:h.course, format:h.format, expanded:h.expanded,
       editing: h.editing,
-      chev: h.expanded ? '\u2212' : '+',
-      onToggle: () => this.toggleHistory(h.id),
+      chev: !h.snapshot ? (h.expanded ? '\u2212' : '+') : '\u25b8',
+      onToggle: () => h.snapshot ? this.setState({histViewId: h.id, histEditOpen: false, settleDetailsOpen: false, settleOpen: {}, scOpen: null}) : this.toggleHistory(h.id),
+      legacy: !h.snapshot,
+      myAmt: (() => { const mk = s.ownerName ? this.playerKey(s.ownerName) : ''; const p = mk ? (h.payouts || []).find(x => this.playerKey(x.name) === mk) : null;
+        if (!p) return ''; const a = Math.abs(p.amount); return (p.amount > 0 ? '+$' : (p.amount < 0 ? '−$' : '$')) + (Number.isInteger(a) ? a : a.toFixed(2)); })(),
+      myColor: (() => { const mk = s.ownerName ? this.playerKey(s.ownerName) : ''; const p = mk ? (h.payouts || []).find(x => this.playerKey(x.name) === mk) : null; return !p || !p.amount ? '#5a6672' : (p.amount > 0 ? '#1e7a3d' : '#c8102e'); })(),
       onToggleEdit: (e) => { e.stopPropagation(); this.toggleHistoryEdit(h.id); },
       onDelete: (e) => { e.stopPropagation(); if (h.id === s.editingHistoryId) this.deleteHistoryRecord(h.id); else this.setState({historyDeleteId: h.id}); },
-      canEditScores: !!h.snapshot,
+      canEditScores: !!h.snapshot, legacyEditScores: false,
       editedLabel: h.edited ? ' · EDITED' : '',
       editBlocked: s.editBlockedId === h.id,
       onEditScores: (e) => { e.stopPropagation(); this.editHistoryScores(h.id); },
@@ -6500,7 +6568,7 @@ class Component extends DCLogic {
       settleMeAmount: meRow ? money(meRow.amount) : '',
       settleMeColor: meRow ? (meRow.amount > 0 ? '#1e7a3d' : (meRow.amount < 0 ? '#c8102e' : '#0f2a4a')) : '#0f2a4a',
       settleMeSub: s.eventEnded ? 'Final for the round' : 'So far, from holes entered',
-      settleDetailsOpen: detOpen, settleDetailsChev: detOpen ? '▾' : '▸',
+      settleTxTitle: 'WHO PAYS WHO', settleDetailsOpen: detOpen, settleDetailsChev: detOpen ? '▾' : '▸',
       settleDetailsLabel: detOpen ? 'Hide details' : 'Show details',
       settleDetailsSub: meRow ? "Everyone's totals, each bet hole by hole, gross scores" : 'Each bet hole by hole, gross scores',
       onToggleSettleDetails: () => this.setState({settleDetailsOpen: !detOpen})};
