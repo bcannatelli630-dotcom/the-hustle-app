@@ -4625,10 +4625,9 @@ class Component extends DCLogic {
           const cmp = this.compareSides(holes, hh => best(nt[0], hh), hh => best(nt[1], hh));
           if (!cmp.n || !cmp.diff) return;
           const win = cmp.diff > 0 ? nt[0] : nt[1], lose = cmp.diff > 0 ? nt[1] : nt[0];
-          const each = Math.round(seg.value * lose.length / win.length * 100) / 100;
-          win.forEach(p => { ledger[p.id] += each; }); lose.forEach(p => { ledger[p.id] -= seg.value; });
+          const per = this.payTeams(ledger, win, lose, seg.value);
           const tn = t => this.groupName(t[0].group || 'A') + ' (' + t.map(p => shortName(p.name)).join(' & ') + ')';
-          lines.push(`NASSAU · ${seg.label}: ${tn(win)} beat ${tn(lose)} ${Math.abs(cmp.diff)}${this.isMatchPlay() ? ' UP' : ' strokes'} — each loser pays $${seg.value}`);
+          lines.push(`NASSAU · ${seg.label}: ${tn(win)} beat ${tn(lose)} ${Math.abs(cmp.diff)}${this.isMatchPlay() ? ' UP' : ' strokes'} — ${lose.length === 1 ? shortName(lose[0].name) + ' pays' : 'each loser pays'} $${(Number.isInteger(per) ? per : per.toFixed(2))}`);
         });
         else segs.forEach(seg => {
           if (!seg.value) return;
@@ -5028,20 +5027,8 @@ class Component extends DCLogic {
         const cmp = this.compareSides(hs, h => sideScore(A, h), h => sideScore(B, h));
         if (!cmp.n || cmp.diff === 0) return; // ties push
         const win = cmp.diff > 0 ? A : B, lose = cmp.diff > 0 ? B : A;
-        lose.players.forEach(p => { ledger[p.id] -= seg.value; });
-        // Uneven sides: winners split the pot in whole dollars; any leftover goes to
-        // the winner with the best net score over the segment, so totals stay at $0.
-        const pot = seg.value * lose.players.length;
-        if (lose.players.length === win.players.length){
-          win.players.forEach(p => { ledger[p.id] += seg.value; });
-        } else {
-          const each = Math.floor(pot / win.players.length);
-          const segNet = p => { let t = 0; for (let h = seg.start; h <= seg.end; h++){ const v = this.netToParAt(p, h, mode, allActive); if (v != null) t += v; } return t; };
-          const best = win.players.slice().sort((x, y) => segNet(x) - segNet(y))[0];
-          win.players.forEach(p => { ledger[p.id] += each; });
-          ledger[best.id] += Math.round((pot - each * win.players.length) * 100) / 100;
-        }
-        lines.push(`GROUP MATCH · ${seg.label}: ${this.groupName(win.key)} beats ${this.groupName(lose.key)} ${Math.abs(cmp.diff)} ${this.isMatchPlay() ? 'UP' : (Math.abs(cmp.diff) === 1 ? 'stroke' : 'strokes')} — each ${this.groupName(lose.key)} player pays $${seg.value}`);
+        const per = this.payTeams(ledger, win.players, lose.players, seg.value);
+        lines.push(`GROUP MATCH · ${seg.label}: ${this.groupName(win.key)} beats ${this.groupName(lose.key)} ${Math.abs(cmp.diff)} ${this.isMatchPlay() ? 'UP' : (Math.abs(cmp.diff) === 1 ? 'stroke' : 'strokes')} — each ${this.groupName(lose.key)} player pays $${(Number.isInteger(per) ? per : per.toFixed(2))}`);
       });
     }
   }
@@ -5493,6 +5480,16 @@ class Component extends DCLogic {
   // otherwise pairs in roster order (odd player solo or on the last team).
   // Team Nassau whenever the players split into exactly two teams (A/B), unless
   // the round is set to Individual Nassau.
+  // Team bets: the smaller side plays for the bet amount per player, and the larger
+  // side splits the same total. 2 v 2: $5 each. 2 v 1: the solo player wins or loses $5,
+  // each of the pair $2.50. Cents left over go to the first player so totals stay at $0.
+  payTeams(ledger, win, lose, v){
+    const pot = v * Math.min(win.length, lose.length);
+    const share = (side, sign) => { const each = Math.floor(pot / side.length * 100) / 100;
+      side.forEach(p => { ledger[p.id] += sign * each; }); ledger[side[0].id] += sign * Math.round((pot - each * side.length) * 100) / 100; };
+    share(win, 1); share(lose, -1);
+    return pot / lose.length;
+  }
   nassauTeams(ps){
     if (this.state.games.nassau.individual || ps.length < 3) return null;
     const keys = [...new Set(ps.map(p => p.group || 'A'))].sort();
@@ -5614,12 +5611,7 @@ class Component extends DCLogic {
       if (!p.n || p.diff === 0) return;
       const wi = p.diff > 0 ? 0 : 1, win = p.m.sides[wi], lose = p.m.sides[1 - wi], v = p.w.value;
       if (p.m.pay === 'cross') lose.forEach(l => win.forEach(w => { ledger[w.id] += v; ledger[l.id] -= v; }));
-      else if (p.m.pay === 'gm' && win.length !== lose.length){
-        lose.forEach(l => { ledger[l.id] -= v; });
-        const pot = v * lose.length, each = Math.floor(pot / win.length);
-        win.forEach(w => { ledger[w.id] += each; });
-        ledger[win[0].id] += Math.round((pot - each * win.length) * 100) / 100;
-      } else { win.forEach(w => { ledger[w.id] += v; }); lose.forEach(l => { ledger[l.id] -= v; }); }
+      else this.payTeams(ledger, win, lose, v);
       const amt = Math.abs(p.diff), unit = p.m.mp ? ' UP' : (amt === 1 ? ' stroke' : ' strokes');
       lines.push('PRESS · ' + p.m.name.toUpperCase() + ' ' + p.w.label.toUpperCase() + ' #' + p.start + ': ' + p.m.labels[wi] + ' beat ' + p.m.labels[1 - wi] + ' ' + amt + unit + (p.auto ? ' (auto-press)' : '') + (p.fin ? '' : ' (thru ' + p.last + ')'));
     });
@@ -6534,7 +6526,7 @@ class Component extends DCLogic {
       bg: EG.nassau.active ? '#0f2a4a' : '#e9e5dc',
       knob: EG.nassau.active ? '18px' : '2px',
       onToggle: () => this.toggleGame('nassau'),
-      title: EG.nassau.individual ? 'INDIVIDUAL NASSAU' : 'NASSAU',
+      title: EG.nassau.individual && s.roster.filter(p => p.active).length > 2 ? 'INDIVIDUAL NASSAU' : 'NASSAU',
       note: (s.games.groupmatch || {}).active ? 'Off while Group Match is on. Turning Nassau on switches Group Match off.' : (EG.nassau.individual ? 'Every man for himself' : 'Team vs team when A/B teams are set; head to head with 2'),
       indivBg: EG.nassau.individual ? '#0f2a4a' : '#fff', indivMark: EG.nassau.individual ? '✓' : '',
       indivSub: EG.nassau.individual ? 'Low net wins each nine and the 18, paid by every other player' : 'Off: with A/B teams, Nassau is played team vs team (best ball)',
