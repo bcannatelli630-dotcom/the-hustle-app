@@ -769,6 +769,13 @@ input, select, textarea { font-size:16px !important; }
                 <div style="width:16px;height:16px;border-radius:4px;border:1.5px solid #0f2a4a;background:{{ autoPress.gm.bg }};display:flex;align-items:center;justify-content:center;font:800 11px Archivo,sans-serif;color:#fff;box-sizing:border-box;">{{ autoPress.gm.mark }}</div>
                 <div style="font:700 11px Archivo,sans-serif;color:#1a2733;">Auto-press when 2 down</div>
               </div>
+              <div style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer;" onClick="{{ nassau.onToggleIndividual }}">
+                <div style="width:16px;height:16px;border-radius:4px;border:1.5px solid #0f2a4a;background:{{ nassau.indivBg }};display:flex;align-items:center;justify-content:center;font:800 11px Archivo,sans-serif;color:#fff;flex:none;">{{ nassau.indivMark }}</div>
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <div style="font:700 11px Archivo,sans-serif;color:#1a2733;">Individual Nassau</div>
+                  <div style="font:600 10px Archivo,sans-serif;color:#5a6672;">{{ nassau.indivSub }}</div>
+                </div>
+              </div>
               <div style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer;" onClick="{{ gmTogether.onToggle }}">
                 <div style="width:16px;height:16px;border-radius:4px;border:1.5px solid #0f2a4a;background:{{ gmTogether.bg }};display:flex;align-items:center;justify-content:center;font:800 11px Archivo,sans-serif;color:#fff;box-sizing:border-box;flex:none;">{{ gmTogether.mark }}</div>
                 <div style="display:flex;flex-direction:column;gap:2px;">
@@ -864,7 +871,10 @@ input, select, textarea { font-size:16px !important; }
 
           <div style="background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(15,42,74,.06);margin-bottom:6px;">
             <div style="display:flex;align-items:center;justify-content:between;justify-content:space-between;margin-bottom:10px;">
-              <div style="font:800 13px Archivo,sans-serif;color:#0f2a4a;">NASSAU</div>
+              <div style="display:flex;flex-direction:column;gap:2px;">
+                <div style="font:800 13px Archivo,sans-serif;color:#0f2a4a;">{{ nassau.title }}</div>
+                <div style="font:600 10px Archivo,sans-serif;color:#5a6672;">{{ nassau.note }}</div>
+              </div>
               <div style="width:38px;height:22px;border-radius:11px;background:{{ nassau.bg }};position:relative;cursor:pointer;" onClick="{{ nassau.onToggle }}">
                 <div style="width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:{{ nassau.knob }};transition:left .15s;"></div>
               </div>
@@ -888,6 +898,13 @@ input, select, textarea { font-size:16px !important; }
                 <div style="width:16px;height:16px;border-radius:4px;border:1.5px solid #0f2a4a;background:{{ autoPress.nassau.bg }};display:flex;align-items:center;justify-content:center;font:800 11px Archivo,sans-serif;color:#fff;box-sizing:border-box;">{{ autoPress.nassau.mark }}</div>
                 <div style="font:700 11px Archivo,sans-serif;color:#1a2733;">Auto-press when 2 down</div>
               </div>
+              <div style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer;" onClick="{{ nassau.onToggleIndividual }}">
+                <div style="width:16px;height:16px;border-radius:4px;border:1.5px solid #0f2a4a;background:{{ nassau.indivBg }};display:flex;align-items:center;justify-content:center;font:800 11px Archivo,sans-serif;color:#fff;flex:none;">{{ nassau.indivMark }}</div>
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <div style="font:700 11px Archivo,sans-serif;color:#1a2733;">Individual Nassau</div>
+                  <div style="font:600 10px Archivo,sans-serif;color:#5a6672;">{{ nassau.indivSub }}</div>
+                </div>
+              </div>
               <div style="font:600 10px Archivo,sans-serif;color:#98928a;margin-top:4px;">Presses work head to head only (2 players).</div>
             </sc-if>
           </div>
@@ -907,6 +924,13 @@ input, select, textarea { font-size:16px !important; }
               <div style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;" onClick="{{ autoPress.bestball.onToggle }}">
                 <div style="width:16px;height:16px;border-radius:4px;border:1.5px solid #0f2a4a;background:{{ autoPress.bestball.bg }};display:flex;align-items:center;justify-content:center;font:800 11px Archivo,sans-serif;color:#fff;box-sizing:border-box;">{{ autoPress.bestball.mark }}</div>
                 <div style="font:700 11px Archivo,sans-serif;color:#1a2733;">Auto-press when 2 down</div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer;" onClick="{{ nassau.onToggleIndividual }}">
+                <div style="width:16px;height:16px;border-radius:4px;border:1.5px solid #0f2a4a;background:{{ nassau.indivBg }};display:flex;align-items:center;justify-content:center;font:800 11px Archivo,sans-serif;color:#fff;flex:none;">{{ nassau.indivMark }}</div>
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <div style="font:700 11px Archivo,sans-serif;color:#1a2733;">Individual Nassau</div>
+                  <div style="font:600 10px Archivo,sans-serif;color:#5a6672;">{{ nassau.indivSub }}</div>
+                </div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;" onClick="{{ bestBall.onToggleTiebreak }}">
                 <div style="width:16px;height:16px;border-radius:4px;border:1.5px solid #0f2a4a;background:{{ bestBall.tiebreakBg }};display:flex;align-items:center;justify-content:center;font:800 11px Archivo,sans-serif;color:#fff;flex:none;">{{ bestBall.tiebreakCheck }}</div>
@@ -968,6 +992,13 @@ input, select, textarea { font-size:16px !important; }
               <div style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;" onClick="{{ autoPress.six.onToggle }}">
                 <div style="width:16px;height:16px;border-radius:4px;border:1.5px solid #0f2a4a;background:{{ autoPress.six.bg }};display:flex;align-items:center;justify-content:center;font:800 11px Archivo,sans-serif;color:#fff;box-sizing:border-box;">{{ autoPress.six.mark }}</div>
                 <div style="font:700 11px Archivo,sans-serif;color:#1a2733;">Auto-press when 2 down</div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer;" onClick="{{ nassau.onToggleIndividual }}">
+                <div style="width:16px;height:16px;border-radius:4px;border:1.5px solid #0f2a4a;background:{{ nassau.indivBg }};display:flex;align-items:center;justify-content:center;font:800 11px Archivo,sans-serif;color:#fff;flex:none;">{{ nassau.indivMark }}</div>
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <div style="font:700 11px Archivo,sans-serif;color:#1a2733;">Individual Nassau</div>
+                  <div style="font:600 10px Archivo,sans-serif;color:#5a6672;">{{ nassau.indivSub }}</div>
+                </div>
               </div>
               <sc-for list="{{ sixSix.pickers }}" as="pk" hint-placeholder-count="1">
                 <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">
@@ -3937,7 +3968,7 @@ class Component extends DCLogic {
   withGroup(g, fn){
     if (!this.splitJunk()) return fn();
     const real = this.state;
-    const scoped = {...real, junk: this.junkFor(g), games: this.gamesFor(g), __junkGroup: g,
+    const scoped = {...real, junk: this.junkFor(g), games: this.gamesFor(g), __junkGroup: g, __gm: !!((real.games || {}).groupmatch || {}).active,
       greenieWinners: g === 'A' ? real.greenieWinners : ((real.groupGreenies || {})[g] || {})};
     if (g !== 'A'){ const t = (real.groupTrack || {})[g] || {}; GROUP_TRACK_KEYS.forEach(k => { scoped[k] = t[k]; }); }
     this.state = scoped;
@@ -4580,13 +4611,26 @@ class Component extends DCLogic {
   settleIndividualGames(active, ledger, lines, mode){
     if (active.length >= 2){
       // Nassau
-      if (this.state.games.nassau.active){
+      if (this.state.games.nassau.active && !this.gmOn()){
         const segs = [
           {key:'front', label:'FRONT 9', start:1, end:9, value:this.state.games.nassau.front},
           {key:'back', label:'BACK 9', start:10, end:18, value:this.state.games.nassau.back},
           {key:'overall', label:'OVERALL', start:1, end:18, value:this.state.games.nassau.overall}
         ];
-        segs.forEach(seg => {
+        const nt = this.nassauTeams(active);
+        if (nt) segs.forEach(seg => {
+          if (!seg.value) return;
+          const best = (t, hh) => { const v = t.map(p => this.netToParAt(p, hh, mode, active)); return v.some(x => x == null) ? null : Math.min(...v); };
+          const holes = []; for (let hh = seg.start; hh <= seg.end; hh++) holes.push(hh);
+          const cmp = this.compareSides(holes, hh => best(nt[0], hh), hh => best(nt[1], hh));
+          if (!cmp.n || !cmp.diff) return;
+          const win = cmp.diff > 0 ? nt[0] : nt[1], lose = cmp.diff > 0 ? nt[1] : nt[0];
+          const each = Math.round(seg.value * lose.length / win.length * 100) / 100;
+          win.forEach(p => { ledger[p.id] += each; }); lose.forEach(p => { ledger[p.id] -= seg.value; });
+          const tn = t => this.groupName(t[0].group || 'A') + ' (' + t.map(p => shortName(p.name)).join(' & ') + ')';
+          lines.push(`NASSAU · ${seg.label}: ${tn(win)} beat ${tn(lose)} ${Math.abs(cmp.diff)}${this.isMatchPlay() ? ' UP' : ' strokes'} — each loser pays $${seg.value}`);
+        });
+        else segs.forEach(seg => {
           if (!seg.value) return;
           let winner = null, how = '';
           if (this.isMatchPlay()){
@@ -4618,7 +4662,7 @@ class Component extends DCLogic {
           const payers = active.filter(p => p.id !== winner.id);
           ledger[winner.id] += seg.value * payers.length;
           payers.forEach(p => { ledger[p.id] -= seg.value; });
-          lines.push(`NASSAU · ${seg.label}: ${winner.name}${how} wins $${seg.value} from every other player`);
+          lines.push(`${active.length > 2 ? 'INDIVIDUAL NASSAU' : 'NASSAU'} · ${seg.label}: ${winner.name}${how} wins $${seg.value} from every other player`);
         });
       }
       // Birdies (gross only)
@@ -5087,7 +5131,21 @@ class Component extends DCLogic {
     });
   }
 
-  toggleGame(key){ this.editGames(key, x => { x.active = !x.active; }); }
+  toggleGame(key){
+    if (this.lockedOut()) return;
+    const turningOn = key === 'groupmatch' ? !(this.state.games.groupmatch || {}).active
+      : key === 'nassau' ? !((this.gamesFor ? this.gamesFor(this.editGroup()) : this.state.games).nassau || {}).active : false;
+    this.editGames(key, x => { x.active = !x.active; });
+    // Group Match and Nassau are either-or: both are front/back/overall bets.
+    if (turningOn && key === 'groupmatch') this.allNassauOff();
+    if (turningOn && key === 'nassau' && (this.state.games.groupmatch || {}).active) this.editGames('groupmatch', x => { x.active = false; });
+  }
+  allNassauOff(){
+    const games = JSON.parse(JSON.stringify(this.state.games)); if (games.nassau) games.nassau.active = false;
+    const gg = JSON.parse(JSON.stringify(this.state.groupGames || {})); Object.keys(gg).forEach(k => { if (gg[k] && gg[k].nassau) gg[k].nassau.active = false; });
+    this.setState({games, groupGames: gg});
+  }
+  gmOn(){ return this.state.__junkGroup ? !!this.state.__gm : !!(this.state.games.groupmatch || {}).active; }
   toggleGameFlag(key, field){ this.editGames(key, x => { x[field] = !x[field]; }); }
   setGameValue(key, field, val){
     const n = parseFloat(val);
@@ -5404,7 +5462,7 @@ class Component extends DCLogic {
     const out = groups.map(g => this.withGroup(g.key, () => {
       const G = this.state.games, J = this.state.junk || {};
       const games = [];
-      if (G.nassau && G.nassau.active) games.push('Nassau $' + G.nassau.front + '/$' + G.nassau.back + '/$' + G.nassau.overall);
+      if (G.nassau && G.nassau.active && !this.gmOn()) games.push((G.nassau.individual ? 'Individual Nassau $' : 'Nassau $') + G.nassau.front + '/$' + G.nassau.back + '/$' + G.nassau.overall);
       ['bestball','wolf','sixsixsix','skins','vegas','ta','bbb'].forEach(k => { if (G[k] && G[k].active) games.push(G[k].label.charAt(0) + G[k].label.slice(1).toLowerCase() + ' $' + G[k].value); });
       const apOn = ['nassau','bestball','sixsixsix'].filter(k => G[k] && G[k].active && G[k].autoPress).map(k => ({nassau: 'Nassau', bestball: 'Best Ball', sixsixsix: '6-6-6'})[k]);
       if (apOn.length) games.push('Auto-press when 2 down: ' + apOn.join(', '));
@@ -5433,6 +5491,14 @@ class Component extends DCLogic {
   // Every head-to-head match that can be pressed, with the windows a press can run in.
   // Best Ball teams: the A/B/C groups when players are split into more than one,
   // otherwise pairs in roster order (odd player solo or on the last team).
+  // Team Nassau whenever the players split into exactly two teams (A/B), unless
+  // the round is set to Individual Nassau.
+  nassauTeams(ps){
+    if (this.state.games.nassau.individual || ps.length < 3) return null;
+    const keys = [...new Set(ps.map(p => p.group || 'A'))].sort();
+    if (keys.length !== 2) return null;
+    return keys.map(k => ps.filter(p => (p.group || 'A') === k));
+  }
   vegasTeams(ps){
     const t = this.bestBallTeams(ps, {oddMode: 'solo'});
     return t.length === 2 && t[0].length === 2 && t[1].length === 2 ? t : null;
@@ -5454,9 +5520,15 @@ class Component extends DCLogic {
     const nines = (v1, v2) => [['front', 'Front', 1, 9, v1], ['back', 'Back', 10, 18, v2]].filter(w => w[4]).map(([seg, label, a, b, value]) => ({seg, label, holes: rng(a, b), value}));
     groups.forEach(g => this.withGroup(g.key, () => {
       const G = this.state.games, ps = g.players, gp = multi ? this.groupName(g.key) + ' · ' : '';
-      if (G.nassau && G.nassau.active && ps.length === 2){
+      if (G.nassau && G.nassau.active && !this.gmOn() && ps.length === 2){
         out.push({key: 'nassau|' + g.key, game: 'nassau', name: gp + 'Nassau', auto: !!G.nassau.autoPress, mp: this.isMatchPlay(), sides: ps.map(p => [p]),
           score: (k, hh) => this.netToParAt(ps[k], hh, mode, ps), pay: 'each',
+          windows: nines(G.nassau.front, G.nassau.back).map(w => ({...w, orig: w.holes}))});
+      }
+      const ntm = G.nassau && G.nassau.active && !this.gmOn() ? this.nassauTeams(ps) : null;
+      if (ntm){
+        out.push({key: 'nassauT|' + g.key, game: 'nassau', name: gp + 'Team Nassau', auto: !!G.nassau.autoPress, mp: this.isMatchPlay(), sides: ntm,
+          score: (k, hh) => best(ntm[k], hh, ps), pay: 'each',
           windows: nines(G.nassau.front, G.nassau.back).map(w => ({...w, orig: w.holes}))});
       }
       if (G.bestball && G.bestball.active && G.bestball.value && ps.length >= 3){
@@ -5713,7 +5785,21 @@ class Component extends DCLogic {
             sub: nm(mine) + ' vs ' + nm(oth) + (x.final ? ' · final' : ' · thru ' + x.last)});
         });
       }
-      if (G.nassau && G.nassau.active && ps.length >= 2){
+      const ntl = G.nassau && G.nassau.active && !this.gmOn() ? this.nassauTeams(ps) : null;
+      if (ntl){
+        const bestT = (t, hh) => { const v = t.map(p => this.netToParAt(p, hh, mode, ps)); return v.some(x => x == null) ? null : Math.min(...v); };
+        const mineI = ntl.findIndex(t => t.some(isMe)), base = mineI < 0 ? 0 : mineI, oth = 1 - base;
+        [['Front', 1, 9], ['Back', 10, 18], ['Overall', 1, 18]].forEach(([lbl, a, b]) => {
+          const holes = []; for (let hh = a; hh <= b; hh++) holes.push(hh);
+          const cmp = this.compareSides(holes, hh => bestT(ntl[base], hh), hh => bestT(ntl[oth], hh));
+          if (!cmp.n) return;
+          const fin = cmp.n === holes.length;
+          rows.push({fin, title: tag + 'Team Nassau · ' + lbl, status: res(cmp.diff, fin, mpOn), color: tone(cmp.diff, mineI >= 0),
+            sub: nm(ntl[base]) + ' vs ' + nm(ntl[oth]) + unit + (fin ? ' · final' : ' · ' + cmp.n + ' holes played')});
+        });
+      }
+      if (G.nassau && G.nassau.active && !this.gmOn() && ps.length >= 2 && !ntl){
+        const indiv = ps.length > 2;
         [['Front', 1, 9], ['Back', 10, 18], ['Overall', 1, 18]].forEach(([lbl, a, b]) => {
           const sc = {}; ps.forEach(p => { sc[p.id] = 0; }); let n = 0, last = 0;
           for (let hh = a; hh <= b; hh++){
@@ -5728,11 +5814,14 @@ class Component extends DCLogic {
           const ranked = ps.slice().sort((x, y) => sc[y.id] - sc[x.id]);
           const view = me || ranked[0], rival = ranked.find(p => p.id !== view.id);
           const d = sc[view.id] - Math.max(...ps.filter(p => p.id !== view.id).map(p => sc[p.id]));
-          const status = two ? res(d, fin, mpOn)
-            : (d > 0 ? (fin ? 'WON BY ' : 'LEADS BY ') + d : (d === 0 ? 'TIED' : (fin ? 'LOST BY ' : '') + (-d) + (fin ? '' : ' BACK')));
-          const who = two ? (pov ? 'vs ' + shortName(rival.name) : shortName(view.name) + ' vs ' + shortName(rival.name))
-            : (pov ? (d < 0 ? 'Leader: ' + shortName(ranked[0].name) : ps.length + ' players') : 'Leader: ' + shortName(view.name));
-          rows.push({fin, title: tag + 'Nassau · ' + lbl, status, color: tone(d, pov), sub: who + unit + (fin ? ' · final' : ' · thru ' + last)});
+          // Always name the leader / winner, so nobody has to infer who won.
+          const top = ranked[0], margin = sc[top.id] - sc[ranked[1].id];
+          const tiedTop = margin === 0;
+          const status = tiedTop ? (fin ? 'HALVED' : 'TIED')
+            : shortName(top.name).toUpperCase() + (mpOn && two ? (fin ? ' WON ' : ' ') + margin + ' UP' : (fin ? ' WON BY ' : ' LEADS BY ') + margin);
+          const who = two ? shortName(ps[0].name) + ' vs ' + shortName(ps[1].name)
+            : ps.length + ' players' + (pov && !tiedTop && top.id !== me.id ? ' · you ' + (-d === 0 ? 'tied 2nd' : (fin ? 'lost by ' : 'back ') + (-d)) : '');
+          rows.push({fin, title: tag + (indiv ? 'Individual Nassau · ' : 'Nassau · ') + lbl, status, color: tone(d, pov), sub: who + unit + (fin ? ' · final' : ' · thru ' + last)});
         });
       }
       if (G.bestball && G.bestball.active && ps.length >= 3){
@@ -6445,6 +6534,11 @@ class Component extends DCLogic {
       bg: EG.nassau.active ? '#0f2a4a' : '#e9e5dc',
       knob: EG.nassau.active ? '18px' : '2px',
       onToggle: () => this.toggleGame('nassau'),
+      title: EG.nassau.individual ? 'INDIVIDUAL NASSAU' : 'NASSAU',
+      note: (s.games.groupmatch || {}).active ? 'Off while Group Match is on. Turning Nassau on switches Group Match off.' : (EG.nassau.individual ? 'Every man for himself' : 'Team vs team when A/B teams are set; head to head with 2'),
+      indivBg: EG.nassau.individual ? '#0f2a4a' : '#fff', indivMark: EG.nassau.individual ? '✓' : '',
+      indivSub: EG.nassau.individual ? 'Low net wins each nine and the 18, paid by every other player' : 'Off: with A/B teams, Nassau is played team vs team (best ball)',
+      onToggleIndividual: () => this.toggleGameFlag('nassau', 'individual'),
       front: EG.nassau.front, back: EG.nassau.back, overall: EG.nassau.overall,
       onFront: (e)=>this.setGameValue('nassau','front',e.target.value),
       onBack: (e)=>this.setGameValue('nassau','back',e.target.value),
